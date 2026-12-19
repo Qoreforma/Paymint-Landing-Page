@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { trackAppDownload, trackWebAppClick } from "@/lib/analytics";
 import {
   Smartphone,
   ExternalLink,
@@ -270,6 +271,7 @@ function DownloadPage() {
                   href={playStoreUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackAppDownload("android", "download_page")}
                   className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-ink px-6 py-3.5 font-semibold text-white transition hover:opacity-90 active:scale-95 shadow-md"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
@@ -319,6 +321,7 @@ function DownloadPage() {
                   href={APP_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackAppDownload("ios", "download_page")}
                   className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-ink px-6 py-3.5 font-semibold text-white transition hover:opacity-90 active:scale-95 shadow-md"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
@@ -355,6 +358,7 @@ function DownloadPage() {
                   href={WEB_APP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWebAppClick("download_page", "open_web_app")}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-semibold text-foreground transition hover:border-brand hover:bg-secondary/40 shadow-sm"
                 >
                   <span>Open Web App</span>

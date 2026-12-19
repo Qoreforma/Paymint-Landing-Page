@@ -4,12 +4,14 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { trackMetaPageView } from "../lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -253,8 +255,23 @@ function RootShell({ children }: { children: ReactNode }) {
             />
           </>
         ) : null}
+        {/* Meta Pixel Code */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1027253297709501');fbq('track','PageView');`,
+          }}
+        />
       </head>
       <body>
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=1027253297709501&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
         {children}
         <Scripts />
       </body>
@@ -268,6 +285,20 @@ import { Toaster } from "../components/ui/sonner";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const locationHref = useRouterState({ select: (s) => s.location.href });
+  const lastTrackedHrefRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (lastTrackedHrefRef.current === null) {
+      lastTrackedHrefRef.current = locationHref;
+      return;
+    }
+    if (lastTrackedHrefRef.current === locationHref) {
+      return;
+    }
+    lastTrackedHrefRef.current = locationHref;
+    trackMetaPageView();
+  }, [locationHref]);
 
   return (
     <QueryClientProvider client={queryClient}>
